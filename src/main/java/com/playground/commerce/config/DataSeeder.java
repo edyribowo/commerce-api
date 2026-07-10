@@ -10,6 +10,7 @@ import com.playground.commerce.repository.product.ProductRepository;
 import com.playground.commerce.repository.user.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -57,6 +58,10 @@ public class DataSeeder implements CommandLineRunner {
     private final PasswordEncoder passwordEncoder;
     private final Clock clock;
 
+    /** Injected through the constructor: {@code lombok.config} copies {@code @Value} onto the parameter. */
+    @Value("${server.port}")
+    private final String serverPort;
+
     @Override
     @Transactional
     public void run(String... args) {
@@ -69,22 +74,28 @@ public class DataSeeder implements CommandLineRunner {
         seedProducts();
         seedCoupons();
 
+        // The port is read back from configuration rather than hard-coded, so the banner keeps
+        // telling the truth when the app is moved off its default port.
+        String base = "http://localhost:" + serverPort;
+
         log.info(
                 """
 
-                ┌──────────────────────────────────────────────────────────────┐
-                │  Commerce API is seeded and ready                            │
-                ├──────────────────────────────────────────────────────────────┤
-                │  Swagger UI   http://localhost:8080/swagger-ui/index.html    │
-                │  OpenAPI      http://localhost:8080/v3/api-docs              │
-                │  H2 Console   http://localhost:8080/h2-console               │
-                │               JDBC URL: jdbc:h2:mem:commercedb              │
-                │               User: sa    Password: (blank)                  │
-                ├──────────────────────────────────────────────────────────────┤
-                │  Shopper   demo@commerce.io  / Password123!                  │
-                │  Admin     admin@commerce.io / Admin123!                     │
-                └──────────────────────────────────────────────────────────────┘
-                """);
+                ┌───────────────────────────────────────────────────────────────┐
+                │  Commerce API is seeded and ready                             │
+                ├───────────────────────────────────────────────────────────────┤
+                │  Swagger UI   {}/swagger-ui/index.html
+                │  OpenAPI      {}/v3/api-docs
+                │  H2 Console   {}/h2-console
+                │               JDBC URL: jdbc:h2:mem:commercedb   User: sa
+                ├───────────────────────────────────────────────────────────────┤
+                │  Shopper   demo@commerce.io  / Password123!                   │
+                │  Admin     admin@commerce.io / Admin123!                      │
+                └───────────────────────────────────────────────────────────────┘
+                """,
+                base,
+                base,
+                base);
     }
 
     private void seedUsers() {

@@ -45,7 +45,10 @@ public class OpenApiConfig {
                                 """)
                         .contact(new Contact().name("Commerce API Playground"))
                         .license(new License().name("MIT")))
-                .servers(List.of(new Server().url("http://localhost:8080").description("Local")))
+                // Relative rather than absolute, so the "Try it out" button targets whatever host
+                // and port actually served this document. Hard-coding a port breaks the moment the
+                // app moves off it.
+                .servers(List.of(new Server().url("/").description("This server")))
                 .components(new Components()
                         .addSecuritySchemes(
                                 BEARER_SCHEME,

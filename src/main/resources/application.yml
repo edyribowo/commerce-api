@@ -30,7 +30,10 @@ spring:
       write-dates-as-timestamps: false
 
 server:
-  port: 8080
+  # 8081, not 8080: Jenkins owns 8080 on this machine, and on macOS both processes can bind it
+  # at once (Jenkins on IPv4 127.0.0.1, Tomcat on the IPv6 wildcard) — which shadows Jenkins
+  # rather than failing loudly. Override with SERVER_PORT or --server.port=NNNN.
+  port: ${SERVER_PORT:8081}
   error:
     include-message: always
     include-binding-errors: always

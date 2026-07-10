@@ -203,7 +203,21 @@ mvn clean package
 java -jar target/commerce-api-0.0.1-SNAPSHOT.jar
 ```
 
-The API starts on **http://localhost:8080**.
+The API starts on **http://localhost:8081**.
+
+### Why 8081 and not 8080?
+
+Jenkins uses 8080, and it is in the roadmap for this project. On macOS the two can bind that port
+*simultaneously* — Jenkins on IPv4 `127.0.0.1`, embedded Tomcat on the IPv6 wildcard — so instead
+of a clean "port already in use" error, `localhost:8080` silently resolves to whichever stack your
+browser tries first, and Jenkins appears to have vanished. Running on 8081 avoids the whole trap.
+
+Override the port when you need to:
+
+```bash
+mvn spring-boot:run -Dspring-boot.run.arguments=--server.port=9090
+SERVER_PORT=9090 java -jar target/commerce-api-0.0.1-SNAPSHOT.jar
+```
 
 ---
 
@@ -211,9 +225,9 @@ The API starts on **http://localhost:8080**.
 
 | | |
 |---|---|
-| **Swagger UI** | http://localhost:8080/swagger-ui/index.html |
-| **OpenAPI JSON** | http://localhost:8080/v3/api-docs |
-| **H2 Console** | http://localhost:8080/h2-console |
+| **Swagger UI** | http://localhost:8081/swagger-ui/index.html |
+| **OpenAPI JSON** | http://localhost:8081/v3/api-docs |
+| **H2 Console** | http://localhost:8081/h2-console |
 
 **H2 connection settings** (type the JDBC URL exactly; the console's default is different):
 
@@ -263,7 +277,7 @@ Loaded on startup by `DataSeeder` (a `CommandLineRunner`). Disable with `commerc
 ### 1. Log in
 
 ```bash
-curl -X POST http://localhost:8080/api/auth/login \
+curl -X POST http://localhost:8081/api/auth/login \
   -H 'Content-Type: application/json' \
   -d '{"email":"demo@commerce.io","password":"Password123!"}'
 ```
@@ -284,7 +298,7 @@ TOKEN="<paste the token>"
 ### 2. Search the catalogue
 
 ```bash
-curl "http://localhost:8080/api/products/search?keyword=lap&minPrice=100&maxPrice=2000"
+curl "http://localhost:8081/api/products/search?keyword=lap&minPrice=100&maxPrice=2000"
 ```
 
 All filters are optional. `minPrice > maxPrice` returns `422 INVALID_PRICE_RANGE` rather than an
@@ -293,7 +307,7 @@ empty page that looks like "no results".
 ### 3. Add to cart
 
 ```bash
-curl -X POST http://localhost:8080/api/cart/items \
+curl -X POST http://localhost:8081/api/cart/items \
   -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"productId":1,"quantity":1}'
 ```
@@ -304,7 +318,7 @@ check out loses. That race is intentional.
 ### 4. Preview a coupon
 
 ```bash
-curl -X POST http://localhost:8080/api/coupons/apply \
+curl -X POST http://localhost:8081/api/coupons/apply \
   -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"code":"SAVE10"}'
 ```
@@ -322,7 +336,7 @@ successful preview is *not* a promise: checkout re-validates independently.
 ### 5. Check out
 
 ```bash
-curl -X POST http://localhost:8080/api/checkout \
+curl -X POST http://localhost:8081/api/checkout \
   -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"couponCode":"SAVE10","shippingAddress":"221B Baker Street, London"}'
 ```
@@ -333,7 +347,7 @@ redemption is spent yet.
 ### 6. Pay
 
 ```bash
-curl -X POST http://localhost:8080/api/payment \
+curl -X POST http://localhost:8081/api/payment \
   -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"orderId":1,"method":"CREDIT_CARD","cardNumber":"4242424242424242"}'
 ```
@@ -346,7 +360,7 @@ curl -X POST http://localhost:8080/api/payment \
 ### 7. Cancel
 
 ```bash
-curl -X DELETE "http://localhost:8080/api/orders/1?reason=Changed%20my%20mind" \
+curl -X DELETE "http://localhost:8081/api/orders/1?reason=Changed%20my%20mind" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
