@@ -9,6 +9,8 @@ import java.math.BigDecimal;
 
 /**
  * Maps an applied {@link Coupon} and its computed discount to a client-facing response DTO.
+ *
+ * <p>Stateless and safe to share as a singleton Spring bean.
  */
 @Component
 public class CouponMapper {

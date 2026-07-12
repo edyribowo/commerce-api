@@ -13,6 +13,8 @@ import java.util.List;
 
 /**
  * Maps {@link Cart} aggregates to their client-facing response DTOs.
+ *
+ * <p>Stateless and safe to share as a singleton Spring bean.
  */
 @Component
 public class CartMapper {
