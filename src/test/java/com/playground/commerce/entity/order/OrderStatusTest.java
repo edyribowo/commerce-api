@@ -20,7 +20,7 @@ class OrderStatusTest {
     @Test
     @DisplayName("a pending order may be paid or cancelled")
     void pendingTransitions() {
-        assertThat(OrderStatus.PENDING_PAYMENT.canTransitionTo(OrderStatus.PAID)).isFalse();
+        assertThat(OrderStatus.PENDING_PAYMENT.canTransitionTo(OrderStatus.PAID)).isTrue();
         assertThat(OrderStatus.PENDING_PAYMENT.canTransitionTo(OrderStatus.CANCELLED)).isTrue();
     }
 
