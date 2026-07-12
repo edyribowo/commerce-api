@@ -11,9 +11,6 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.util.List;
 
-/**
- * Maps {@link Cart} aggregates to their client-facing response DTOs.
- */
 @Component
 public class CartMapper {
 
